@@ -1,6 +1,8 @@
 """Fortnite Case Bot — главный файл (со всеми правками)"""
 import asyncio
-import os
+import os 
+from flask import Flask
+from threading import Thread
 import random
 import logging
 from aiogram import Bot, Dispatcher, F
@@ -457,14 +459,26 @@ async def cmd_menu(m: Message):
     await m.answer(
         f"🏠 <b>Главное меню</b>\n\n💰 Баланс: <b>{user['balance']}</b>",
         reply_markup=main_menu_kb(), parse_mode="HTML"
-    )
-
-# ============ ЗАПУСК ============
-async def main():
+        
+    async def main():
     await db.init_db()
+    keep_alive()
     await bot.delete_webhook(drop_pending_updates=True)
     print("🚀 Бот запущен!")
     await dp.start_polling(bot)
 
 if __name__ == "__main__":
     asyncio.run(main())
+
+app = Flask('')
+
+@app.route('/')
+def home():
+    return "Бот работает!"
+
+def run():
+    app.run(host='0.0.0.0', port=int(os.environ.get('PORT', 8080)))
+
+def keep_alive():
+    t = Thread(target=run)
+    t.start()
